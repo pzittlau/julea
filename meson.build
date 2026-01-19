@@ -451,6 +451,7 @@ if hdf_dep.found()
 	julea_client_srcs += {
 		'hdf5-kv': files([
 			'lib/hdf5-kv/jhdf5.c',
+			'lib/hdf5-kv/jhdf5-bson.c',
 		]),
 		'hdf5-db': files([
 			'lib/hdf5-db/jhdf5-db.c',

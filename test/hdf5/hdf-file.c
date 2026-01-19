@@ -61,8 +61,6 @@ test_hdf_file_create_delete(void)
 	g_assert_cmpint(error, >=, 0);
 
 	J_TEST_TRAP_END;
-
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -70,21 +68,29 @@ test_hdf_file_double_create(void)
 {
 	hid_t file;
 	herr_t error;
+	H5E_auto2_t old_func;
+	void* old_client_data;
 
 	J_TEST_TRAP_START;
 
 	file = H5Fcreate("excl_test_file.h5", H5F_ACC_EXCL, H5P_DEFAULT, H5P_DEFAULT);
 	g_assert_cmpint(file, !=, H5I_INVALID_HID);
 
+	/* Save current error handler and disable it to suppress expected stderr */
+	H5Eget_auto2(H5E_DEFAULT, &old_func, &old_client_data);
+	H5Eset_auto2(H5E_DEFAULT, NULL, NULL);
+
 	file = H5Fcreate("excl_test_file.h5", H5F_ACC_EXCL, H5P_DEFAULT, H5P_DEFAULT);
+
+	/* Restore error handler */
+	H5Eset_auto2(H5E_DEFAULT, old_func, old_client_data);
+
 	g_assert_cmpint(file, ==, H5I_INVALID_HID);
 
 	error = H5Fdelete("excl_test_file.h5", H5P_DEFAULT);
 	g_assert_cmpint(error, >=, 0);
 
 	J_TEST_TRAP_END;
-
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -112,8 +118,6 @@ test_hdf_file_accessible(void)
 	g_assert_cmpint(error, >=, 0);
 
 	J_TEST_TRAP_END;
-
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -140,23 +144,29 @@ test_hdf_file_open_close(void)
 	g_assert_cmpint(error, >=, 0);
 
 	J_TEST_TRAP_END;
-
-	j_expect_vol_kv_fail();
 }
 
 static void
 test_hdf_file_open_non_existent(void)
 {
 	hid_t file;
+	H5E_auto2_t old_func;
+	void* old_client_data;
 
 	J_TEST_TRAP_START;
 
+	/* Save current error handler and disable it to suppress expected stderr */
+	H5Eget_auto2(H5E_DEFAULT, &old_func, &old_client_data);
+	H5Eset_auto2(H5E_DEFAULT, NULL, NULL);
+
 	file = H5Fopen("non-existent.h5", H5F_ACC_RDWR, H5P_DEFAULT);
+
+	/* Restore error handler */
+	H5Eset_auto2(H5E_DEFAULT, old_func, old_client_data);
+
 	g_assert_cmpint(file, ==, H5I_INVALID_HID);
 
 	J_TEST_TRAP_END;
-
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -164,6 +174,8 @@ test_hdf_file_delete(void)
 {
 	hid_t file;
 	herr_t error;
+	H5E_auto2_t old_func;
+	void* old_client_data;
 
 	J_TEST_TRAP_START;
 
@@ -176,27 +188,41 @@ test_hdf_file_delete(void)
 	error = H5Fdelete("test_file.h5", H5P_DEFAULT);
 	g_assert_cmpint(error, >=, 0);
 
+	/* Save current error handler and disable it to suppress expected stderr */
+	H5Eget_auto2(H5E_DEFAULT, &old_func, &old_client_data);
+	H5Eset_auto2(H5E_DEFAULT, NULL, NULL);
+
 	file = H5Fopen("test_file.h5", H5F_ACC_RDWR, H5P_DEFAULT);
+
+	/* Restore error handler */
+	H5Eset_auto2(H5E_DEFAULT, old_func, old_client_data);
+
 	g_assert_cmpint(file, ==, H5I_INVALID_HID);
 
 	J_TEST_TRAP_END;
-
-	j_expect_vol_kv_fail();
 }
 
 static void
 test_hdf_file_delete_non_existent(void)
 {
 	herr_t error;
+	H5E_auto2_t old_func;
+	void* old_client_data;
 
 	J_TEST_TRAP_START;
 
+	/* Save current error handler and disable it to suppress expected stderr */
+	H5Eget_auto2(H5E_DEFAULT, &old_func, &old_client_data);
+	H5Eset_auto2(H5E_DEFAULT, NULL, NULL);
+
 	error = H5Fdelete("non-existent.h5", H5P_DEFAULT);
+
+	/* Restore error handler */
+	H5Eset_auto2(H5E_DEFAULT, old_func, old_client_data);
+
 	g_assert_cmpint(error, <, 0);
 
 	J_TEST_TRAP_END;
-
-	j_expect_vol_kv_fail();
 }
 
 #endif

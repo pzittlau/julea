@@ -43,6 +43,8 @@ create_write_read_delete(hid_t loc, H5S_class_t space_type, gchar const* name, h
 	gboolean same = true;
 	g_autofree gchar* buf = g_malloc(len);
 	g_autofree gchar* name_buf = g_malloc(name_len);
+    H5E_auto2_t old_func;
+	void* old_client_data;
 
 	if (space_type == H5S_SCALAR)
 	{
@@ -89,7 +91,15 @@ create_write_read_delete(hid_t loc, H5S_class_t space_type, gchar const* name, h
 	error = H5Adelete(loc, name);
 	g_assert_cmpint(error, >=, 0);
 
+    /* Save current error handler and disable it to suppress expected stderr */
+	H5Eget_auto2(H5E_DEFAULT, &old_func, &old_client_data);
+	H5Eset_auto2(H5E_DEFAULT, NULL, NULL);
+
 	attribute = H5Aopen(loc, name, H5P_DEFAULT);
+
+	/* Restore error handler */
+	H5Eset_auto2(H5E_DEFAULT, old_func, old_client_data);
+
 	g_assert_cmpint(attribute, ==, H5I_INVALID_HID);
 }
 
@@ -114,7 +124,6 @@ test_hdf_attribute_group(hid_t* file_fixture, gconstpointer udata)
 	J_TEST_TRAP_END;
 
 	j_expect_vol_db_fail();
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -152,7 +161,6 @@ test_hdf_attribute_set(hid_t* file_fixture, gconstpointer udata)
 	J_TEST_TRAP_END;
 
 	j_expect_vol_db_fail();
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -194,7 +202,6 @@ test_hdf_attribute_type(hid_t* file_fixture, gconstpointer udata)
 	J_TEST_TRAP_END;
 
 	j_expect_vol_db_fail();
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -203,13 +210,23 @@ test_hdf_attribute_invalid_object(void)
 	hid_t error, attribute, space;
 	hsize_t rank = 2;
 	hsize_t dims[] = { 2, 2 };
+	H5E_auto2_t old_func;
+	void* old_client_data;
 
 	J_TEST_TRAP_START;
 
 	space = H5Screate_simple(rank, dims, dims);
 	g_assert_cmpint(space, !=, H5I_INVALID_HID);
 
+	/* Save current error handler and disable it to suppress expected stderr */
+	H5Eget_auto2(H5E_DEFAULT, &old_func, &old_client_data);
+	H5Eset_auto2(H5E_DEFAULT, NULL, NULL);
+
 	attribute = H5Acreate(H5I_INVALID_HID, "name", H5T_NATIVE_INT, space, H5P_DEFAULT, H5P_DEFAULT);
+
+	/* Restore error handler */
+	H5Eset_auto2(H5E_DEFAULT, old_func, old_client_data);
+
 	g_assert_cmpint(attribute, ==, H5I_INVALID_HID);
 
 	error = H5Sclose(space);
@@ -271,8 +288,6 @@ test_hdf_attribute_iterate(hid_t* file_fixture, gconstpointer udata)
 	g_assert_cmpint(count, ==, 3);
 
 	J_TEST_TRAP_END;
-
-	j_expect_vol_kv_fail();
 }
 
 #endif

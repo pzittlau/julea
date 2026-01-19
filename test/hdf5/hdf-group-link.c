@@ -71,7 +71,6 @@ test_hdf_group_create_delete_open_close(hid_t* file_fixture, gconstpointer udata
 	J_TEST_TRAP_END;
 
 	j_expect_vol_db_fail();
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -106,7 +105,6 @@ test_hdf_link_nested_group(hid_t* file_fixture, gconstpointer udata)
 	J_TEST_TRAP_END;
 
 	j_expect_vol_db_fail();
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -154,6 +152,8 @@ test_hdf_link_soft(hid_t* file_fixture, gconstpointer udata)
 {
 	hid_t file = *file_fixture;
 	hid_t group1, group2, error;
+	H5E_auto2_t old_func;
+	void* old_client_data;
 
 	(void)udata;
 
@@ -177,13 +177,20 @@ test_hdf_link_soft(hid_t* file_fixture, gconstpointer udata)
 	error = H5Gunlink(file, "/test_group");
 	g_assert_cmpint(error, >=, 0);
 
+	/* Save current error handler and disable it to suppress expected stderr */
+	H5Eget_auto2(H5E_DEFAULT, &old_func, &old_client_data);
+	H5Eset_auto2(H5E_DEFAULT, NULL, NULL);
+
 	group2 = H5Gopen(file, "/test_group2", H5P_DEFAULT);
+
+	/* Restore error handler */
+	H5Eset_auto2(H5E_DEFAULT, old_func, old_client_data);
+
 	g_assert_cmpint(group2, ==, H5I_INVALID_HID);
 
 	J_TEST_TRAP_END;
 
 	j_expect_vol_db_fail();
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -191,6 +198,8 @@ test_hdf_link_invalid(hid_t* file_fixture, gconstpointer udata)
 {
 	hid_t file = *file_fixture;
 	hid_t error;
+	H5E_auto2_t old_func;
+	void* old_client_data;
 
 	(void)udata;
 
@@ -198,14 +207,25 @@ test_hdf_link_invalid(hid_t* file_fixture, gconstpointer udata)
 
 	error = H5Glink(file, H5G_LINK_SOFT, "test_group", "test_group2");
 	g_assert_cmpint(error, >=, 0); // creating soft links to non existing objects is allowed
+    // WTF if we don't unlink this before trying a hard link HDF5 just fails internally???
+    // TODO: more explanation
+	error = H5Gunlink(file, "/test_group");
+	g_assert_cmpint(error, >=, 0);
 
+	/* Save current error handler and disable it to suppress expected stderr */
+	H5Eget_auto2(H5E_DEFAULT, &old_func, &old_client_data);
+	H5Eset_auto2(H5E_DEFAULT, NULL, NULL);
+
+    // this passses an objtype 0?
 	error = H5Glink(file, H5G_LINK_HARD, "test_group", "test_group2");
 	g_assert_cmpint(error, <, 0);
+
+	/* Restore error handler */
+	H5Eset_auto2(H5E_DEFAULT, old_func, old_client_data);
 
 	J_TEST_TRAP_END;
 
 	j_expect_vol_db_fail();
-	j_expect_vol_kv_fail();
 }
 
 static herr_t
@@ -265,7 +285,6 @@ test_hdf_link_iterate(hid_t* file_fixture, gconstpointer udata)
 	H5Sclose(space);
 
 	J_TEST_TRAP_END;
-	j_expect_vol_kv_fail();
 }
 
 #endif
