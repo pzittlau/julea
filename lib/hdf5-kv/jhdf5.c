@@ -1293,6 +1293,7 @@ j_hdf5_dataset_io_helper(JHDF5Object* d, hid_t mem_type_id, hid_t mem_space_id, 
 
 	elmt_size = H5Tget_size(mem_type_id);
 	p_buf = buf;
+	guint64 bytes_done = 0;
 
 	while (mem_idx < mem_space_arr->len && file_idx < file_space_arr->len)
 	{
@@ -1302,7 +1303,6 @@ j_hdf5_dataset_io_helper(JHDF5Object* d, hid_t mem_type_id, hid_t mem_space_id, 
 		guint64 mem_rem = (mem_range->stop - mem_range->start + 1) - mem_off;
 		guint64 file_rem = (file_range->stop - file_range->start + 1) - file_off;
 		guint64 chunk_elems = MIN(mem_rem, file_rem);
-		guint64 bytes_done = 0;
 
 		if (is_write)
 			j_distributed_object_write(d->dataset.object, p_buf, chunk_elems * elmt_size, (file_range->start + file_off) * elmt_size, &bytes_done, batch);
