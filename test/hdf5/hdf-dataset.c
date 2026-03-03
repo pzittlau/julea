@@ -111,7 +111,6 @@ test_hdf_dataset_create_delete_open_close(hid_t* file_fixture, gconstpointer uda
 	J_TEST_TRAP_END;
 
 	j_expect_vol_db_fail();
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -172,7 +171,6 @@ test_hdf_dataset_extend(hid_t* file_fixture, gconstpointer udata)
 	J_TEST_TRAP_END;
 
 	j_expect_vol_db_fail();
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -185,6 +183,8 @@ test_hdf_dataset_invalid_extend(hid_t* file_fixture, gconstpointer udata)
 	hsize_t max_dims[] = { 3, 4, 5 };
 	hsize_t chunk_size[] = { 3, 3, 3 };
 	herr_t error;
+	H5E_auto2_t old_func;
+	void* old_client_data;
 
 	(void)udata;
 
@@ -205,7 +205,15 @@ test_hdf_dataset_invalid_extend(hid_t* file_fixture, gconstpointer udata)
 	error = H5Sclose(space);
 	g_assert_cmpint(error, >=, 0);
 
+	/* Save current error handler and disable it to suppress expected stderr */
+	H5Eget_auto2(H5E_DEFAULT, &old_func, &old_client_data);
+	H5Eset_auto2(H5E_DEFAULT, NULL, NULL);
+
 	error = H5Dset_extent(set, new_dims);
+
+	/* Restore error handler */
+	H5Eset_auto2(H5E_DEFAULT, old_func, old_client_data);
+
 	g_assert_cmpint(error, <, 0);
 
 	error = H5Dclose(set);
@@ -217,7 +225,6 @@ test_hdf_dataset_invalid_extend(hid_t* file_fixture, gconstpointer udata)
 	J_TEST_TRAP_END;
 
 	j_expect_vol_db_fail();
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -344,7 +351,6 @@ test_hdf_dataset_write_read_selection(hid_t* file_fixture, gconstpointer udata)
 	J_TEST_TRAP_END;
 
 	j_expect_vol_db_fail();
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -471,7 +477,6 @@ test_hdf_dataset_write_read_single(hid_t* file_fixture, gconstpointer udata)
 	J_TEST_TRAP_END;
 
 	j_expect_vol_db_fail();
-	j_expect_vol_kv_fail();
 }
 
 #endif

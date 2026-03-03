@@ -83,8 +83,6 @@ test_hdf_object_open_close(hid_t* file_fixture, gconstpointer udata)
 	g_assert_cmpint(error, >=, 0);
 
 	J_TEST_TRAP_END;
-
-	j_expect_vol_kv_fail();
 }
 
 static void
@@ -93,6 +91,8 @@ test_hdf_object_open_invalid(hid_t* file_fixture, gconstpointer udata)
 	hid_t file = *file_fixture;
 	hid_t space, attr;
 	herr_t error;
+	H5E_auto2_t old_func;
+	void* old_client_data;
 	(void)udata;
 
 	J_TEST_TRAP_START;
@@ -106,15 +106,21 @@ test_hdf_object_open_invalid(hid_t* file_fixture, gconstpointer udata)
 	error = H5Aclose(attr);
 	g_assert_cmpint(error, >=, 0);
 
+	/* Save current error handler and disable it to suppress expected stderr */
+	H5Eget_auto2(H5E_DEFAULT, &old_func, &old_client_data);
+	H5Eset_auto2(H5E_DEFAULT, NULL, NULL);
+
 	attr = H5Oopen(file, "some_attr", H5P_DEFAULT);
+
+	/* Restore error handler */
+	H5Eset_auto2(H5E_DEFAULT, old_func, old_client_data);
+
 	g_assert_cmpint(attr, ==, H5I_INVALID_HID);
 
 	error = H5Sclose(space);
 	g_assert_cmpint(error, >=, 0);
 
 	J_TEST_TRAP_END;
-
-	j_expect_vol_kv_fail();
 }
 
 #endif
